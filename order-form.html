@@ -596,15 +596,17 @@
       return window.crypto && typeof window.crypto.randomUUID === 'function' ? window.crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
     }
 
-    function buildPayload() {
-      const lines = selectedLines();
+    function cartOrderDetails(lines) {
       const totals = totalsFor(lines);
-      return { action: 'submitOrder', clientRequestId: makeRequestId(), weekLabel: state.weekLabel,
-        name: byId('customerName').value.trim(), phone: byId('customerPhone').value.trim(),
-        email: byId('customerEmail').value.trim(), fulfillment: state.fulfillment,
-        deliveryAddress: state.fulfillment === 'Delivery' ? byId('deliveryAddress').value.trim() : '',
+      return { weekLabel: state.weekLabel, fulfillment: state.fulfillment,
         subtotal: totals.subtotal / 100, deliveryFee: totals.fee / 100, total: totals.total / 100,
         orderLines: lines.map(line => ({ day: line.day, itemName: line.itemName, size: line.size, quantity: line.quantity, unitPrice: line.cents / 100, lineTotal: line.cents * line.quantity / 100 })) };
+    }
+
+    function buildPayload() {
+      return { action: 'submitOrder', clientRequestId: makeRequestId(), ...cartOrderDetails(selectedLines()),
+        name: byId('customerName').value.trim(), phone: byId('customerPhone').value.trim(),
+        email: byId('customerEmail').value.trim(), deliveryAddress: state.fulfillment === 'Delivery' ? byId('deliveryAddress').value.trim() : '' };
     }
 
     function rememberPending() {
@@ -660,10 +662,43 @@
       return 'We couldn’t confirm that the kitchen was notified. You can email us directly.';
     }
 
-    async function reportCheckoutIssue(details) {
+    function checkoutIssueBody(details, order) {
+      const encode = fields => new URLSearchParams({ action: 'reportCheckoutIssue', payload: JSON.stringify(fields) });
+      if (order === undefined) {
+        try { order = state.pending?.payload || cartOrderDetails(selectedLines()); }
+        catch (_) { return encode(details); }
+      }
+      if (!order?.orderLines?.length) return encode(details);
+      const { weekLabel, fulfillment, subtotal, deliveryFee, total } = order;
+      const lines = order.orderLines.map(({ day, itemName, size, quantity, unitPrice, lineTotal }) =>
+        ({ day, itemName, size, quantity, unitPrice, lineTotal }));
+      const serviceDays = new Set(lines.map(line => line.day)).size;
+      const feeCents = Math.round(deliveryFee * 100);
+      const summary = { ...details, weekLabel, fulfillment, subtotal, deliveryFee, total, orderLineCount: lines.length };
+      if (fulfillment === 'Delivery' || fulfillment === 'Pickup') {
+        summary.deliveryDayCount = fulfillment === 'Delivery' ? serviceDays : 0;
+        if (Number.isSafeInteger(feeCents) && feeCents >= 0 && feeCents % serviceDays === 0)
+          summary.deliveryFeePerDay = feeCents / serviceDays / 100;
+      }
+      const encodeLines = count => encode({ ...summary, orderLines: lines.slice(0, count) });
+      // Keep the notification small enough to send even if the customer leaves
+      // the page. Size the encoded form, including non-ASCII names and punctuation.
+      const limit = 48 * 1024;
+      const complete = encodeLines(lines.length);
+      if (complete.toString().length <= limit) return complete;
+      let lower = 0, upper = lines.length - 1;
+      while (lower < upper) {
+        const middle = Math.ceil((lower + upper) / 2);
+        if (encodeLines(middle).toString().length <= limit) lower = middle;
+        else upper = middle - 1;
+      }
+      return encodeLines(lower);
+    }
+
+    async function reportCheckoutIssue(details, order) {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'unavailable';
       try {
-        const body = new URLSearchParams({ action: 'reportCheckoutIssue', payload: JSON.stringify(details) });
+        const body = checkoutIssueBody(details, order);
         return alertStatusFrom(await requestJSON(SCRIPT_URL, { method: 'POST', body, keepalive: true }, 10000));
       } catch (_) { return 'unavailable'; }
     }
@@ -671,7 +706,7 @@
     async function notifyPendingIssue(pending, reason) {
       if (['sent', 'queued'].includes(pending.alertStatus)) return;
       const { clientRequestId, name, phone, email, weekLabel } = pending.payload;
-      const status = await reportCheckoutIssue({ clientRequestId, reason, name, phone, email, weekLabel, orderId: pending.reference || '' });
+      const status = await reportCheckoutIssue({ clientRequestId, reason, name, phone, email, weekLabel, orderId: pending.reference || '' }, pending.payload);
       if (!['sent', 'queued'].includes(pending.alertStatus) || status === 'sent') pending.alertStatus = status;
       if (state.pending === pending) rememberPending();
     }
@@ -683,13 +718,14 @@
       if (state.pending === pending && !state.submitting) setPendingUI();
     }
 
-    async function reportMenuIssue(response) {
+    async function reportMenuIssue(response, previousOrder) {
       const incident = state.menuIncident || (state.menuIncident = { id: makeRequestId() });
+      if (previousOrder) incident.order = previousOrder;
       const fromServer = alertStatusFrom(response);
       if (fromServer === 'sent' || (fromServer === 'queued' && incident.status !== 'sent')) incident.status = fromServer;
       if (!['sent', 'queued'].includes(incident.status)) {
         byId('menuLoadMessage').textContent = 'We’re checking whether the kitchen can be notified.';
-        incident.status = await reportCheckoutIssue({ clientRequestId: incident.id, reason: 'MENU_UNAVAILABLE' });
+        incident.status = await reportCheckoutIssue({ clientRequestId: incident.id, reason: 'MENU_UNAVAILABLE' }, null);
       }
       if (state.menuIncident !== incident) return;
       byId('menuLoadMessage').textContent = incident.status === 'sent' ? 'The kitchen has been notified about the menu. You can request a callback below.' :
@@ -713,7 +749,7 @@
       message.textContent = 'Sending your callback request…';
       try {
         // A callback needs its own acknowledgement because the first alert has no contact details.
-        const status = await reportCheckoutIssue({ clientRequestId: callback.id, reason: 'MENU_UNAVAILABLE', phone: digits });
+        const status = await reportCheckoutIssue({ clientRequestId: callback.id, reason: 'MENU_UNAVAILABLE', phone: digits }, state.menuIncident?.order);
         if (state.menuCallback !== callback) return;
         form.hidden = status !== 'unavailable';
         message.textContent = issueMessage(status);
@@ -766,7 +802,7 @@
             state.pending = null;
             rememberPending();
             const reviewMenu = result.errorCode !== 'INVALID_ORDER';
-            if (reviewMenu || !state.menu.length) await loadMenu(reviewMenu, rejected.orderLines, rejected.weekLabel);
+            if (reviewMenu || !state.menu.length) await loadMenu(reviewMenu, rejected);
             const explanation = reviewMenu && byId('menuLoadError').hidden ? byId('globalNoticeText').textContent : '';
             showNotice((explanation || result.error || 'Your order could not be placed.') + ' ' + issueMessage(pending.alertStatus), true, pending.alertStatus === 'unavailable');
             return;
@@ -916,10 +952,11 @@
       } catch (_) { /* Invalid browser storage is never submitted automatically. */ }
     }
 
-    async function loadMenu(pricesChanged = false, previousLines = null, previousWeek = state.weekLabel) {
+    async function loadMenu(pricesChanged = false, previousOrder = null) {
       let data;
       try {
-        const previous = previousLines || (state.pending ? [] : selectedLines());
+        const previous = previousOrder?.orderLines || (state.pending ? [] : selectedLines());
+        const previousWeek = previousOrder?.weekLabel || state.weekLabel;
         byId('shop').classList.remove('restored-order');
         byId('shopIntro').hidden = false;
         byId('loadingState').hidden = false;
@@ -950,7 +987,7 @@
         byId('menuLoadError').hidden = false;
         byId('shop').hidden = true;
         if (state.pending) setPendingUI();
-        void reportMenuIssue(data);
+        void reportMenuIssue(data, previousOrder);
       } finally { byId('loadingState').hidden = true; }
     }
 
