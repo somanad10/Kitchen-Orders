@@ -114,6 +114,15 @@
     const byId = id => document.getElementById(id);
     let pendingInquiry = null;
     let sending = false;
+    const orderReference = new URLSearchParams(window.location?.search || '').get('order');
+    const orderPrompt = /^ORD-[0-9A-F]{8}$/.test(orderReference || '') ? 'Order ' + orderReference : '';
+
+    function prefillOrderQuestion() {
+      if (orderPrompt && !pendingInquiry) {
+        byId('inquiryMessage').value = orderPrompt + '\n\n';
+        byId('messageHint').textContent = 'Add your question below the order number so the kitchen can help.';
+      }
+    }
 
     function saveInquiry() {
       try {
@@ -161,6 +170,11 @@
         name.value = name.value.trim();
         message.value = message.value.trim();
         byId('inquiryEmail').value = byId('inquiryEmail').value.trim();
+        if (orderPrompt && message.value === orderPrompt) {
+          message.setCustomValidity('Please add your question about this order.');
+          message.reportValidity();
+          return;
+        }
         if (!byId('inquiryForm').reportValidity()) return;
         pendingInquiry = { requestId: inquiryRequestId(), name: name.value, email: byId('inquiryEmail').value, message: message.value, website: byId('website').value };
         saveInquiry();
@@ -203,11 +217,14 @@
 
     function initializeInquiryForm() {
       restoreInquiry();
+      prefillOrderQuestion();
       updateControls();
+      byId('inquiryMessage').addEventListener('input', event => event.target.setCustomValidity(''));
       byId('inquiryForm').addEventListener('submit', sendInquiry);
       byId('anotherInquiry').addEventListener('click', () => {
         byId('inquiryComplete').hidden = true;
         byId('inquiryForm').hidden = false;
+        prefillOrderQuestion();
         showStatus('');
         byId('inquiryName').focus();
       });

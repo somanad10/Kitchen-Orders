@@ -79,12 +79,20 @@
     .empty-cart svg { display: block; margin: 0 auto 11px; color: #a18b72; }
     .cart-day { margin: 19px 0 7px; font-size: 13px; color: var(--brand); font-weight: 700; }
     .cart-day:first-child { margin-top: 0; }
-    .cart-row { display: grid; grid-template-columns: minmax(0,1fr) auto 28px; align-items: start; gap: 8px; padding: 8px 0; font-size: 15px; }
+    .cart-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 6px 12px; padding: 10px 0; font-size: 15px; }
+    .cart-row + .cart-row { border-top: 1px dotted var(--border); }
     .cart-row small { display: block; color: var(--muted); font-size: 13px; }
     .cart-row > div { overflow-wrap: anywhere; }
     .cart-row .cart-amount { font-weight: 600; }
-    .remove-button { width: 28px; height: 28px; border: 0; background: none; color: var(--muted); border-radius: 5px; margin-top: -2px; font-size: 20px; line-height: 1; }
-    .remove-button:hover:not(:disabled) { color: var(--red); background: var(--red-soft); }
+    .cart-actions { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+    .cart-stepper { display: inline-flex; align-items: center; border: 1px solid var(--control-border); border-radius: 6px; }
+    .cart-stepper span { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+    .cart-stepper button, .cart-link { min-height: 44px; min-width: 44px; border: 0; background: transparent; color: var(--brand); }
+    .cart-stepper button { border-radius: 5px; font-size: 21px; }
+    .cart-stepper button:hover:enabled, .cart-link:hover:enabled { background: var(--brand-soft); }
+    .cart-stepper button:disabled { color: var(--muted); opacity: .55; cursor: default; }
+    .cart-link { padding: 4px 8px; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+    .cart-undo { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--soft); margin-top: 8px; padding: 2px 10px; border-radius: 5px; font-size: 14px; }
     .cart-row.expired { color: var(--red); }
     .totals { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
     .total-line { display: flex; justify-content: space-between; gap: 16px; margin: 6px 0; font-size: 15px; }
@@ -113,7 +121,6 @@
     .button-secondary { color: var(--brand-dark); background: white; border-color: var(--control-border); }
     .button:disabled { background: #ede8e1; color: #766d63; border-color: #d8cec2; }
     .submit-button { width: 100%; margin-top: 6px; }
-    .checkout-note { margin: 11px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
     .notice { border: 1px solid var(--border); border-radius: 12px; padding: 16px 19px; margin: 0 0 22px; background: white; }
     .notice p { margin: 0; }
     .notice.error { color: var(--red); border-color: #d69a8d; background: var(--red-soft); }
@@ -209,8 +216,8 @@
     .day-tabs { gap: 5px; padding: 0 0 20px; }
     .day-tab { min-width: 68px; flex-basis: 68px; border-radius: 3px; background: transparent; border-color: var(--border); }
     .day-tab strong { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; }
-    .day-tab[aria-selected="true"] { color: var(--ink); background: #dfe5d5; border-color: var(--sage); box-shadow: inset 0 -3px var(--coral); }
-    .day-tab[aria-selected="true"] .day-state { color: var(--ink); }
+    .day-tab[aria-selected="true"] { color: white; background: var(--brand); border-color: var(--brand); }
+    .day-tab[aria-selected="true"] .day-state { color: white; }
     .day-tab.is-closed:not([aria-selected="true"]) { background: #f2ecdf; color: #5a6965; }
     .menu-day-heading { background: transparent; padding: 16px 0; border-top: 1px dotted var(--sage); border-bottom: 1px dotted var(--sage); }
     .menu-day-heading h3 { font: 600 23px/1.2 var(--font); }
@@ -243,34 +250,36 @@
     }
     @media (max-width: 900px) {
       .shell { width: min(740px, calc(100% - 40px)); }
+      html:has(body.has-cart) { scroll-padding-bottom: 90px; }
       .app-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
       .checkout { position: static; }
       .mobile-cart { background: #fffcf5; border-top-color: var(--sage); }
+      body:has(#shop[hidden]) .mobile-cart { display: none; }
     }
     @media (max-width: 600px) {
       .shell { width: calc(100% - 32px); }
       .site-header { padding-top: 0; }
       .brand-banner { width: 100%; }
       .header-nav { gap: 16px; }
-      .header-nav a { min-height: 46px; font-size: 13px; }
-      main { padding-top: 15px; }
-      .intro { grid-template-columns: 1fr; gap: 12px; }
+      .header-nav a { min-height: 44px; font-size: 13px; }
+      main { padding-top: 10px; }
+      .intro { grid-template-columns: 1fr; gap: 8px; }
       .intro-copy { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 3px 12px; }
       .intro h1 { margin: 0; font-size: clamp(31px, 8.4vw, 42px); }
-      .intro .food-scene { height: clamp(95px, 25vw, 134px); border-radius: 0 24px 0 24px; }
+      .intro .food-scene { height: clamp(52px, 14vw, 76px); border-radius: 0 18px 0 18px; }
       .week-pill { font-size: 14px; }
-      .cutoff { margin: 13px 0 23px; padding: 10px 0; font-size: 14px; }
+      .cutoff { margin: 8px 0 14px; padding: 6px 0; font-size: 14px; }
       .site-footer { padding-top: 16px; }
       .footer-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
       .footer-top { flex-direction: column; align-items: flex-start; }
-      .panel-heading { padding: 0 0 16px; }
+      .panel-heading { padding: 0 0 9px; }
       .panel-heading h2 { font-size: 29px; }
-      .day-tabs { padding: 0 0 17px; }
+      .day-tabs { padding: 0 0 9px; }
       .day-tab { flex-basis: clamp(52px, 15vw, 64px); min-width: 52px; }
-      .menu-day-heading { padding: 15px 0; }
+      .menu-day-heading { padding: 9px 0; }
       .menu-day-heading h3 { font-size: 21px; }
       .menu-day-heading p { font-size: 13px; }
-      .menu-item { margin: 0; padding: 20px 0; }
+      .menu-item { margin: 0; padding: 14px 0; }
       .menu-item h3 { font-size: 18px; }
       .menu-footer { grid-template-columns: 1fr; gap: 12px; padding: 15px 0 0; }
       .menu-footer .food-scene { height: clamp(110px, 29vw, 145px); }
@@ -310,7 +319,9 @@
       <div class="cutoff" id="cutoffNotice"><span id="cutoffText">Order by 10 PM Central for the next day. Pickup or $2 delivery per day.</span></div>
     </div>
     <div id="globalNotice" class="notice error" role="alert" tabindex="-1" hidden><span id="globalNoticeText"></span> <a id="globalIssueEmail" href="mailto:arunaskitchen990@gmail.com?subject=Help%20with%20my%20order" hidden>Email the kitchen directly</a></div>
-    <div id="loadingState" class="panel load-state" role="status"><span class="spinner" aria-hidden="true"></span><p>Loading this week's menu…</p></div>
+    <div id="loadingState" class="panel load-state"><span class="spinner" aria-hidden="true"></span><p id="menuProgress" role="status">Loading this week's menu…</p>
+      <button type="button" class="button button-secondary" id="retrySlowMenu" hidden>Retry now</button>
+    </div>
     <div id="menuLoadError" class="panel load-state" hidden>
       <h2>Our menu isn't available right now.</h2>
       <p id="menuLoadMessage" role="status"></p>
@@ -335,17 +346,26 @@
       </section>
 
       <aside class="panel checkout" id="checkout" aria-labelledby="cartHeading">
-        <section class="cart-section"><div class="cart-title"><h2 id="cartHeading" tabindex="-1">Your order</h2><span class="item-count" id="cartCount">0 items</span></div><div id="cartContents"></div><div id="cartWarning" class="cart-warning" hidden></div><div id="cartTotals" hidden></div></section>
+        <section class="cart-section">
+          <div class="cart-title"><h2 id="cartHeading" tabindex="-1">Your order</h2><span class="item-count" id="cartCount">0 items</span></div>
+          <div id="cartContents"></div>
+          <div id="cartUndoNotice" class="cart-undo" hidden><span id="cartUndoMessage"></span><button type="button" class="cart-link" id="undoCartRemoval">Undo</button></div>
+          <div id="cartWarning" class="cart-warning" hidden></div><div id="cartTotals" hidden></div>
+        </section>
         <form class="checkout-form" id="orderForm" novalidate>
-          <h2>Your details</h2>
-          <fieldset id="customerFields"><legend class="sr-only">Contact and fulfillment details</legend>
+          <h2>Checkout</h2>
+          <fieldset id="customerFields"><legend class="sr-only">Fulfillment and contact details</legend>
+            <fieldset class="fulfillment">
+              <legend>How would you like your order?</legend>
+              <div class="fulfillment-options"><label class="method"><input type="radio" name="fulfillment" value="Pickup" checked><span>Pickup<small>No delivery fee</small></span></label><label class="method"><input type="radio" name="fulfillment" value="Delivery"><span>Delivery<small>$2 per delivery day</small></span></label></div>
+            </fieldset>
+            <div class="field" id="addressField" hidden><label for="deliveryAddress">Delivery address</label><input id="deliveryAddress" name="deliveryAddress" autocomplete="street-address" maxlength="500" placeholder="Street, city, state and ZIP" disabled><p class="field-error" id="deliveryAddressError" hidden></p></div>
             <div class="field"><label for="customerName">Name</label><input id="customerName" name="name" autocomplete="name" required maxlength="120" placeholder="Your full name"><p class="field-error" id="customerNameError" hidden></p></div>
             <div class="field"><label for="customerPhone">Phone number</label><input id="customerPhone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" required maxlength="20" placeholder="Your mobile number"><p class="field-error" id="customerPhoneError" hidden></p></div>
             <div class="field"><label for="customerEmail">Email <span class="optional">(optional)</span></label><input id="customerEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="For your order confirmation" aria-describedby="emailHint"><p class="field-hint" id="emailHint">We'll email a receipt if you provide one.</p><p class="field-error" id="customerEmailError" hidden></p></div>
-            <fieldset class="fulfillment"><legend>How would you like your order?</legend><div class="fulfillment-options"><label class="method"><input type="radio" name="fulfillment" value="Pickup" checked><span>Pickup<small>No delivery fee</small></span></label><label class="method"><input type="radio" name="fulfillment" value="Delivery"><span>Delivery<small>$2 per day</small></span></label></div></fieldset>
-            <div class="field" id="addressField" hidden><label for="deliveryAddress">Delivery address</label><input id="deliveryAddress" name="deliveryAddress" autocomplete="street-address" maxlength="500" placeholder="Street, city, state and ZIP" disabled><p class="field-error" id="deliveryAddressError" hidden></p></div>
           </fieldset>
-          <button class="button button-primary submit-button" id="submitOrder" type="submit" disabled>Choose your dishes</button><p class="checkout-note">No payment is collected on this form.</p>
+          <button class="button button-primary submit-button" id="submitOrder" type="submit" disabled>Choose your dishes</button>
+          <p class="field-hint">Questions about your order? <a href="contact.html" target="_blank" rel="noopener" aria-describedby="contactTabHint">Contact us.</a></p>
         </form>
         <div id="pendingNotice" class="notice pending" hidden><p id="pendingMessage" role="status" aria-live="polite" aria-atomic="true"></p><div class="notice-actions" id="pendingActions" hidden><button type="button" class="button button-primary" id="retryOrder">Check my order</button><a href="contact.html" target="_blank" rel="noopener" aria-describedby="contactTabHint" class="button button-secondary" id="pendingContact">Contact us</a><a id="pendingIssueEmail" class="button button-secondary" href="mailto:arunaskitchen990@gmail.com?subject=Help%20with%20my%20order" hidden>Email the kitchen directly</a></div></div>
       </aside>
@@ -512,8 +532,50 @@
       });
     }
 
+    let lastCartRemoval = null;
+    let checkoutInView = false;
+
+    function updateMobileReview() {
+      const active = state.cart.size > 0 && !state.pending && !state.submitting && !state.confirmed && !byId('shop').hidden;
+      byId('mobileCart').hidden = !active || checkoutInView;
+      document.body.classList.toggle('has-cart', active && !checkoutInView);
+    }
+
+    function removedItemForUndo() {
+      if (!lastCartRemoval || state.pending || state.submitting || state.confirmed || lastCartRemoval.week !== state.weekLabel) return null;
+      const { item, quantity } = lastCartRemoval;
+      const current = state.menu.find(entry => entry.day === item.day && entry.itemName === item.itemName && entry.size === item.size && entry.cents === item.cents);
+      return current && !state.cart.has(current.id) && quantity > 0 && dayAvailability(current.day).available ? current : null;
+    }
+
+    function removeCartItem(id) {
+      if (state.pending || state.submitting || state.confirmed) return;
+      const item = state.menu.find(entry => entry.id === id);
+      const quantity = state.cart.get(id);
+      if (!item || !quantity) return;
+      lastCartRemoval = { item: { ...item }, quantity, week: state.weekLabel };
+      state.cart.delete(id);
+      updateQuantityControls();
+      renderCart();
+      byId('cartAnnouncement').textContent = `Removed ${quantity} × ${item.itemName} for ${item.day}. Your total is ${money(totalsFor(selectedLines()).total)}.`;
+    }
+
+    function undoCartRemoval() {
+      const item = removedItemForUndo();
+      if (!item) {
+        lastCartRemoval = null;
+        renderCart();
+        byId('cartAnnouncement').textContent = 'This item can no longer be restored. Check the current menu.';
+        return;
+      }
+      const quantity = lastCartRemoval.quantity;
+      lastCartRemoval = null;
+      changeQuantity(item.id, quantity);
+      byId('cart-less-' + item.id).focus();
+    }
+
     function changeQuantity(id, quantity) {
-      if (state.pending || state.submitting) return;
+      if (state.pending || state.submitting || state.confirmed) return;
       const item = state.menu.find(entry => entry.id === id);
       if (!item || !dayAvailability(item.day).available || item.cents === null || !item.size) return;
       if (!Number.isInteger(quantity) || quantity < 0 || quantity > 99) {
@@ -521,13 +583,38 @@
         updateQuantityControls();
         return;
       }
-      if (quantity) state.cart.set(id, quantity); else state.cart.delete(id);
+      if (quantity === 0 && state.cart.has(id)) { removeCartItem(id); return; }
+      if (quantity === 0) return;
+      if (removedItemForUndo()?.id === id) lastCartRemoval = null;
+      state.cart.set(id, quantity);
       updateQuantityControls();
       renderCart();
       byId('cartAnnouncement').textContent = `${quantity} ${item.itemName} for ${item.day}. Your total is ${money(totalsFor(selectedLines()).total)}.`;
     }
 
+    function cartRow(line, open) {
+      const name = escapeHTML(line.itemName);
+      const size = escapeHTML(line.size);
+      const label = `${name} (${size}) for ${escapeHTML(line.day)}`;
+      const locked = state.pending || state.submitting || state.confirmed;
+      const stepper = open && !locked;
+      return `<div class="cart-row${!open && !locked ? ' expired' : ''}">
+        <div><strong>${stepper ? '' : line.quantity + ' × '}${name}</strong><small>${size} · ${money(line.cents)} each</small></div>
+        <span class="cart-amount">${money(line.cents * line.quantity)}</span>
+        ${locked ? '' : `<div class="cart-actions">
+          ${stepper ? `<div class="cart-stepper" role="group" aria-label="Quantity of ${label}">
+            <button type="button" id="cart-less-${line.id}" data-cart-action="less" data-id="${line.id}" aria-label="Decrease quantity of ${label}">−</button>
+            <span>${line.quantity}</span>
+            <button type="button" id="cart-more-${line.id}" data-cart-action="more" data-id="${line.id}" aria-label="Increase quantity of ${label}" ${line.quantity >= 99 ? 'disabled' : ''}>+</button>
+          </div>` : ''}
+          <button type="button" id="cart-remove-${line.id}" class="cart-link" data-cart-action="remove" data-id="${line.id}" aria-label="Remove all ${label}">Remove</button>
+        </div>`}
+      </div>`;
+    }
+
     function renderCart() {
+      const focused = document.activeElement;
+      const cartFocus = focused?.dataset?.cartAction ? { id: focused.id, item: focused.dataset.id } : null;
       const lines = selectedLines();
       const totals = totalsFor(lines);
       const cartMonday = state.pending ? parseWeekLabel(state.pending.payload.weekLabel) : state.monday;
@@ -536,8 +623,14 @@
       byId('cartCount').textContent = `${totals.quantity} ${totals.quantity === 1 ? 'item' : 'items'}`;
       byId('cartContents').innerHTML = lines.length ? DAYS.map(day => {
         const group = lines.filter(line => line.day === day);
-        return group.length ? `<div class="cart-day">${escapeHTML(dateLabel(day, { weekday: 'short', month: 'short', day: 'numeric' }, cartMonday))}</div>${group.map(line => `<div class="cart-row${!state.pending && !dayAvailability(day).available ? ' expired' : ''}"><div>${line.quantity} × ${escapeHTML(line.itemName)}<small>${escapeHTML(line.size)}</small></div><span class="cart-amount">${money(line.cents * line.quantity)}</span><button type="button" class="remove-button" data-remove="${line.id}" aria-label="Remove ${escapeHTML(line.itemName)} for ${day}" ${state.pending ? 'disabled' : ''}>×</button></div>`).join('')}` : '';
+        if (!group.length) return '';
+        const open = dayAvailability(day).available;
+        return `<div class="cart-day">${escapeHTML(dateLabel(day, { weekday: 'short', month: 'short', day: 'numeric' }, cartMonday))}</div>${group.map(line => cartRow(line, open)).join('')}`;
       }).join('') : '<div class="empty-cart"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M8 15h24l-2 18H10L8 15Z" stroke="currentColor" stroke-width="1.5"/><path d="M14 16v-5a6 6 0 0 1 12 0v5" stroke="currentColor" stroke-width="1.5"/></svg>Choose dishes from the menu<br>to start your order.</div>';
+      const undoItem = removedItemForUndo();
+      if (!undoItem) lastCartRemoval = null;
+      byId('cartUndoNotice').hidden = !undoItem;
+      if (undoItem) byId('cartUndoMessage').textContent = `Removed ${lastCartRemoval.quantity} × ${undoItem.itemName} for ${undoItem.day}.`;
       byId('cartTotals').hidden = !lines.length;
       byId('cartTotals').innerHTML = `<div class="totals"><div class="total-line"><span>Food subtotal</span><span>${money(totals.subtotal)}</span></div><div class="total-line"><span>${state.fulfillment === 'Delivery' ? `Delivery · ${totals.days} ${totals.days === 1 ? 'day' : 'days'} × $2` : 'Pickup'}</span><span>${totals.fee ? money(totals.fee) : 'No fee'}</span></div><div class="total-line grand"><span>Total</span><span>${money(totals.total)}</span></div></div>`;
       byId('cartWarning').hidden = !expired || !!state.pending;
@@ -545,10 +638,16 @@
       const button = byId('submitOrder');
       button.disabled = !lines.length || expired || state.submitting || !!state.pending;
       button.textContent = state.submitting ? 'Confirming your order…' : state.pending ? 'Order awaiting confirmation' : lines.length ? `Place order · ${money(totals.total)}` : 'Choose your dishes';
-      byId('mobileCart').hidden = !lines.length || state.confirmed || !!state.pending;
-      document.body.classList.toggle('has-cart', lines.length > 0 && !state.confirmed && !state.pending);
+      updateMobileReview();
       byId('mobileCartCount').textContent = `${totals.quantity} ${totals.quantity === 1 ? 'item' : 'items'} in your order`;
       byId('mobileCartTotal').textContent = money(totals.total);
+      if (cartFocus) {
+        const replacement = byId(cartFocus.id);
+        const fallback = byId('cart-less-' + cartFocus.item) || byId('cart-remove-' + cartFocus.item);
+        (replacement && !replacement.disabled ? replacement : fallback || (undoItem ? byId('undoCartRemoval') : byId('cartHeading'))).focus();
+      } else if (focused?.id === 'undoCartRemoval' && !undoItem) {
+        byId('cartHeading').focus();
+      }
     }
 
     function updateFulfillment() {
@@ -580,10 +679,10 @@
         byId(id + 'Error').hidden = false;
         if (!first) first = field;
       }
+      if (state.fulfillment === 'Delivery' && !byId('deliveryAddress').value.trim()) invalid('deliveryAddress', 'Please enter your full delivery address.');
       if (!byId('customerName').value.trim()) invalid('customerName', 'Please enter your name.');
       if (byId('customerPhone').value.replace(/\D/g, '').length !== 10) invalid('customerPhone', 'Please enter a 10-digit US phone number.');
       if (byId('customerEmail').value.trim() && !byId('customerEmail').validity.valid) invalid('customerEmail', 'Please enter a valid email address, or leave this blank.');
-      if (state.fulfillment === 'Delivery' && !byId('deliveryAddress').value.trim()) invalid('deliveryAddress', 'Please enter your full delivery address.');
       if (first) {
         showNotice('Please check the highlighted details before placing your order.');
         first.focus();
@@ -637,17 +736,23 @@
       renderCart();
     }
 
-    async function requestJSON(url, options = {}, timeout = 45000) {
-      const controller = new AbortController();
+    async function requestJSON(url, options = {}, timeout = 45000, controller = new AbortController()) {
       const timer = window.setTimeout(() => controller.abort(), timeout);
       try {
-        const response = await fetch(url, { ...options, signal: controller.signal });
+        let response;
+        try { response = await fetch(url, { ...options, signal: controller.signal }); }
+        catch (error) { throw Object.assign(new Error('Request failed'), { requestStage: controller.signal.aborted ? 'TIMEOUT' : 'NETWORK' }); }
         if (!response.ok) {
           const error = new Error('Unexpected HTTP response');
           error.status = response.status;
+          error.requestStage = 'HTTP';
           throw error;
         }
-        return await response.json();
+        try { return await response.json(); }
+        catch (error) {
+          const requestStage = controller.signal.aborted ? 'TIMEOUT' : error.name === 'SyntaxError' ? 'UNREADABLE' : 'NETWORK';
+          throw Object.assign(new Error('Could not read response'), { requestStage });
+        }
       } finally { window.clearTimeout(timer); }
     }
 
@@ -739,14 +844,20 @@
       if (state.pending === pending && !state.submitting) setPendingUI();
     }
 
-    async function reportMenuIssue(response, previousOrder) {
+    async function reportMenuIssue(response, previousOrder, stage) {
       const incident = state.menuIncident || (state.menuIncident = { id: makeRequestId() });
       if (previousOrder) incident.order = previousOrder;
+      if (stage) incident.stage = stage;
       const fromServer = alertStatusFrom(response);
       if (fromServer === 'sent' || (fromServer === 'queued' && incident.status !== 'sent')) incident.status = fromServer;
       if (!['sent', 'queued'].includes(incident.status)) {
         byId('menuLoadMessage').textContent = 'We’re checking whether the kitchen can be notified.';
-        incident.status = await reportCheckoutIssue({ clientRequestId: incident.id, reason: 'MENU_UNAVAILABLE' }, null);
+        if (!incident.reporting) {
+          incident.reporting = reportCheckoutIssue({ clientRequestId: incident.id, reason: 'MENU_UNAVAILABLE', menuStage: incident.stage }, null)
+            .finally(() => { incident.reporting = null; });
+        }
+        const result = await incident.reporting;
+        if (!['sent', 'queued'].includes(incident.status)) incident.status = result;
       }
       if (state.menuIncident !== incident) return;
       byId('menuLoadMessage').textContent = incident.status === 'sent' ? 'The kitchen has been notified about the menu. You can request a callback below.' :
@@ -770,11 +881,23 @@
       message.textContent = 'Sending your callback request…';
       try {
         // A callback needs its own acknowledgement because the first alert has no contact details.
-        const status = await reportCheckoutIssue({ clientRequestId: callback.id, reason: 'MENU_UNAVAILABLE', phone: digits }, state.menuIncident?.order);
+        const status = await reportCheckoutIssue({ clientRequestId: callback.id, reason: 'MENU_UNAVAILABLE', phone: digits, menuStage: state.menuIncident?.stage }, state.menuIncident?.order);
         if (state.menuCallback !== callback) return;
         form.hidden = status !== 'unavailable';
         message.textContent = issueMessage(status);
       } finally { button.disabled = false; phone.disabled = false; }
+    }
+
+    const receiptHeadings = new Map([
+      ['', 'Order received'], ['pending', 'Order received'], ['paid', 'Order received'],
+      ['confirmed', 'Order confirmed'], ['preparing', 'The kitchen is preparing your order'],
+      ['ready', 'Your order is ready'], ['delivered', 'Order delivered'],
+      ['complete', 'Order completed'], ['completed', 'Order completed'],
+      ['cancelled', 'Order cancelled'], ['canceled', 'Order cancelled']
+    ]);
+
+    function validOrderId(value) {
+      return typeof value === 'string' && /^ORD-[A-F0-9]{8}$/.test(value);
     }
 
     async function submitPending(resuming = false) {
@@ -792,7 +915,6 @@
           byId('pendingMessage').textContent = 'Still waiting for the kitchen. Your order details are saved in this tab.';
         }, 6500);
         const body = new URLSearchParams({ action: 'submitOrder', payload: JSON.stringify(pending.payload) });
-        const validId = value => typeof value === 'string' && /^ORD-[A-F0-9]{8}$/.test(value);
         for (let attempt = 0; attempt < 2; attempt++) {
           let result;
           try {
@@ -803,10 +925,9 @@
             if (error.status >= 400 && error.status < 500 && ![408, 429].includes(error.status)) break;
           }
           const status = String(result?.orderStatus || '').trim().toLowerCase();
-          const saved = result?.success === true && !result.error && validId(result.orderId) &&
-            (!pending.reference || pending.reference === result.orderId) &&
-            ['', 'pending', 'confirmed', 'paid', 'preparing', 'ready', 'delivered', 'complete', 'completed', 'cancelled', 'canceled'].includes(status);
-          const cancelled = result?.errorCode === 'ORDER_CANCELLED' && validId(result.orderId) && (!pending.reference || pending.reference === result.orderId);
+          const saved = result?.success === true && !result.error && validOrderId(result.orderId) &&
+            (!pending.reference || pending.reference === result.orderId) && receiptHeadings.has(status);
+          const cancelled = result?.errorCode === 'ORDER_CANCELLED' && validOrderId(result.orderId) && (!pending.reference || pending.reference === result.orderId);
           if (saved || cancelled) {
             showConfirmation(pending.payload, result.orderId, cancelled ? 'Cancelled' : result.orderStatus, result.duplicate === true);
             state.pending = null;
@@ -828,7 +949,7 @@
             showNotice((explanation || result.error || 'Your order could not be placed.') + ' ' + issueMessage(pending.alertStatus), true, pending.alertStatus === 'unavailable');
             return;
           }
-          if (validId(result?.orderId) && !pending.reference) {
+          if (validOrderId(result?.orderId) && !pending.reference) {
             pending.reference = result.orderId;
             rememberPending();
           }
@@ -907,15 +1028,23 @@
         if (className) node.className = className;
         return node;
       }
-      const cancelled = ['cancelled', 'canceled'].includes(String(orderStatus).trim().toLowerCase());
+      const status = String(orderStatus || '').trim().toLowerCase();
+      const cancelled = status === 'cancelled' || status === 'canceled';
       const mark = element('div', cancelled ? '!' : '✓', 'confirmation-mark');
+      mark.setAttribute('aria-hidden', 'true');
       if (cancelled) { mark.style.background = 'var(--red-soft)'; mark.style.color = 'var(--red)'; }
       receipt.append(mark);
-      const heading = element('h1', cancelled ? 'This order was cancelled.' : duplicate ? 'Your order is already saved.' : 'Your order is confirmed.');
+      const heading = element('h1', receiptHeadings.get(status));
       heading.id = 'confirmationHeading'; heading.tabIndex = -1;
-      receipt.append(heading, element('p', cancelled ? 'Your original order was found, but it is marked cancelled. Please contact the kitchen for help.' : duplicate ? 'We found your original order. No duplicate order was created.' : 'Thank you. Your order details are below.'), element('div', 'Order ID: ' + orderId, 'order-id'));
+      const note = cancelled ? 'Contact the kitchen if you have questions about this cancellation.'
+        : duplicate ? 'We found your original order. This attempt did not create a second order.'
+        : 'Thank you for ordering from Aruna’s Kitchen.';
+      receipt.append(heading, element('p', note), element('div', 'Order number: ' + orderId, 'order-id'));
       const meta = element('dl', undefined, 'receipt-meta');
-      [['Customer', payload.name], ['Phone', payload.phone], ['Week', payload.weekLabel], ['Fulfillment', payload.fulfillment], ['Order status', String(orderStatus || 'Pending')], ...(payload.deliveryAddress ? [['Delivery address', payload.deliveryAddress]] : [])].forEach(([label, value]) => {
+      const details = [['Customer', payload.name], ['Phone', payload.phone], ['Week', payload.weekLabel], ['Fulfillment', payload.fulfillment]];
+      if (payload.fulfillment === 'Delivery' && payload.deliveryAddress) details.push(['Delivery address', payload.deliveryAddress]);
+      if (status === 'paid') details.push(['Payment', 'Paid']);
+      details.forEach(([label, value]) => {
         const pair = element('div'); pair.append(element('dt', label), element('dd', value)); meta.append(pair);
       });
       receipt.append(meta);
@@ -938,14 +1067,18 @@
         const row = element('div', undefined, 'total-line' + (label === 'Total' ? ' grand' : ''));
         row.append(element('span', label), element('span', money(Math.round(amount * 100)))); totals.append(row);
       });
-      receipt.append(totals, element('p', payload.email && !duplicate && !cancelled ? 'A confirmation will also be sent to ' + payload.email + '.' : 'Save or print this receipt for your records.', 'field-hint'));
+      receipt.append(totals);
+      if (!cancelled) {
+        receipt.append(element('p', 'Keep your order number and use the contact link below if you need help.', 'field-hint'));
+      }
+      if (payload.email && !duplicate && !cancelled) receipt.append(element('p', 'A copy of your receipt will be sent to ' + payload.email + '.', 'field-hint'));
       const actions = element('div', undefined, 'receipt-actions');
       const print = element('button', 'Print receipt', 'button button-secondary'); print.type = 'button'; print.addEventListener('click', () => window.print());
       const again = element('button', 'Place another order', 'button button-primary'); again.type = 'button'; again.addEventListener('click', () => window.location.reload());
       actions.append(print);
       if (!cancelled) actions.append(again);
-      const contactLink = element('a', 'Contact us', cancelled ? 'button button-primary' : 'button button-secondary');
-      contactLink.href = 'contact.html';
+      const contactLink = element('a', 'Contact us about this order', cancelled ? 'button button-primary' : 'button button-secondary');
+      contactLink.href = validOrderId(orderId) ? 'contact.html?order=' + encodeURIComponent(orderId) : 'contact.html';
       contactLink.target = '_blank';
       contactLink.rel = 'noopener';
       contactLink.setAttribute('aria-describedby', 'contactTabHint');
@@ -973,23 +1106,67 @@
       } catch (_) { /* Invalid browser storage is never submitted automatically. */ }
     }
 
-    async function loadMenu(pricesChanged = false, previousOrder = null) {
-      let data;
+    function loadMenu(pricesChanged = false, previousOrder = null) {
+      if (state.menuLoad && (!previousOrder || previousOrder === state.menuLoad.order)) return state.menuLoad.promise;
+      // A rejected checkout takes precedence over an earlier menu refresh.
+      if (state.menuLoad) state.menuLoad.controller.abort();
+      if (previousOrder) state.menuRecovery = { order: previousOrder, pricesChanged };
+      const load = { controller: new AbortController(), order: state.menuRecovery?.order, pricesChanged: pricesChanged || state.menuRecovery?.pricesChanged };
+      state.menuLoad = load;
+      load.promise = runMenuLoad(load);
+      return load.promise;
+    }
+
+    async function runMenuLoad(load) {
+      let data, previousState, slowTimer;
+      let stage = 'DISPLAY';
       try {
-        const previous = previousOrder?.orderLines || (state.pending ? [] : selectedLines());
-        const previousWeek = previousOrder?.weekLabel || state.weekLabel;
         byId('shop').classList.remove('restored-order');
         byId('shopIntro').hidden = false;
         byId('loadingState').hidden = false;
         byId('menuLoadError').hidden = true;
-        data = await requestJSON(SCRIPT_URL + '?action=getMenu', {}, 25000);
+        byId('menuProgress').textContent = 'Loading this week’s menu…';
+        byId('retrySlowMenu').hidden = true;
+        slowTimer = window.setTimeout(() => {
+          if (state.menuLoad !== load) return;
+          byId('menuProgress').textContent = 'The menu is taking longer than usual. You can wait or retry now.';
+          byId('retrySlowMenu').hidden = false;
+        }, 6000);
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            data = await requestJSON(SCRIPT_URL + '?action=getMenu', {}, 20000, load.controller);
+            if (state.menuLoad !== load) return;
+            break;
+          } catch (error) {
+            if (state.menuLoad !== load) return;
+            stage = error.requestStage || 'NETWORK';
+            const temporary = stage !== 'HTTP' || error.status === 408 || error.status === 429 || error.status >= 500;
+            if (attempt === 1 || !temporary || navigator.onLine === false) throw error;
+            window.clearTimeout(slowTimer);
+            byId('retrySlowMenu').hidden = true;
+            byId('menuProgress').textContent = 'Trying the menu again…';
+            await waitForRetry();
+            if (state.menuLoad !== load) return;
+            load.controller = new AbortController();
+          }
+        }
+        if (data?.error) {
+          stage = data.menuStage === 'INVALID_MENU' ? 'INVALID_MENU' : 'MENU_SERVICE';
+          throw new Error('Menu service returned an error');
+        }
+        stage = 'INVALID_MENU';
+        if (!data || !Array.isArray(data.menu)) throw new Error('Missing weekly menu');
         const monday = parseWeekLabel(data.weekLabel);
         const menu = normalizeMenu(data.menu);
-        if (data.error || !monday || !menu.length) throw new Error('Menu unavailable');
+        if (!monday || !menu.length) throw new Error('Invalid weekly menu');
+        stage = 'DISPLAY';
+        const previous = load.order?.orderLines || (state.pending ? [] : selectedLines());
+        const previousWeek = load.order?.weekLabel || state.weekLabel;
+        previousState = { weekLabel: state.weekLabel, monday: state.monday, menu: state.menu, cart: state.cart, selectedDay: state.selectedDay };
         state.weekLabel = data.weekLabel;
         state.monday = monday;
         state.menu = menu;
-        state.cart.clear();
+        state.cart = new Map();
         const sameWeek = previousWeek === state.weekLabel;
         (sameWeek ? previous : []).forEach(line => {
           const item = menu.find(entry => entry.day === line.day && entry.itemName === line.itemName && entry.size === line.size && entry.cents !== null);
@@ -999,17 +1176,27 @@
         byId('weekLabel').textContent = state.weekLabel;
         byId('shop').hidden = false;
         renderMenu(); updateFulfillment(); refreshAvailability(); setPendingUI();
-        state.menuIncident = null;
-        state.menuCallback = null;
         byId('callbackForm').hidden = false;
         byId('callbackStatus').textContent = '';
-        if (pricesChanged) showNotice(sameWeek ? 'The menu has changed. We refreshed your cart with current prices and removed any unavailable dishes. Please review the dishes and total before placing your order.' : 'A new weekly menu is available. Please choose your dishes again so that every item is ordered for the correct date.', true);
+        if (load.pricesChanged) showNotice(sameWeek ? 'The menu has changed. We refreshed your cart with current prices and removed any unavailable dishes. Please review the dishes and total before placing your order.' : 'A new weekly menu is available. Please choose your dishes again so that every item is ordered for the correct date.', true);
+        state.menuRecovery = null;
+        state.menuIncident = null;
+        state.menuCallback = null;
       } catch (_) {
+        if (state.menuLoad !== load) return;
+        if (previousState) Object.assign(state, previousState);
         byId('menuLoadError').hidden = false;
-        byId('shop').hidden = true;
+        byId('shop').hidden = !state.pending;
         if (state.pending) setPendingUI();
-        void reportMenuIssue(data, previousOrder);
-      } finally { byId('loadingState').hidden = true; }
+        void reportMenuIssue(data, load.order, stage);
+      } finally {
+        window.clearTimeout(slowTimer);
+        if (state.menuLoad === load) {
+          state.menuLoad = null;
+          byId('loadingState').hidden = true;
+          byId('retrySlowMenu').hidden = true;
+        }
+      }
     }
 
     function refreshAvailability() {
@@ -1027,6 +1214,10 @@
     function initialize() {
       byId('callbackForm').addEventListener('submit', requestMenuCallback);
       byId('reloadMenu').addEventListener('click', () => loadMenu());
+      byId('retrySlowMenu').addEventListener('click', () => {
+        byId('retrySlowMenu').hidden = true;
+        state.menuLoad?.controller.abort();
+      });
       restorePending();
       byId('orderForm').addEventListener('submit', handleSubmit);
       byId('retryOrder').addEventListener('click', () => submitPending());
@@ -1051,10 +1242,30 @@
         if (event.target.matches('[data-quantity]')) changeQuantity(event.target.dataset.quantity, Number(event.target.value));
       });
       byId('cartContents').addEventListener('click', event => {
-        const button = event.target.closest('[data-remove]');
-        if (!button || state.pending) return;
-        state.cart.delete(button.dataset.remove); renderCart(); updateQuantityControls(); byId('cartHeading').focus();
+        const button = event.target.closest('[data-cart-action]');
+        if (!button || button.disabled) return;
+        const { id, cartAction } = button.dataset;
+        if (!state.cart.has(id)) return;
+        if (cartAction === 'remove') removeCartItem(id);
+        else changeQuantity(id, state.cart.get(id) + (cartAction === 'more' ? 1 : -1));
       });
+      byId('undoCartRemoval').addEventListener('click', undoCartRemoval);
+      const checkout = byId('checkout');
+      if (window.IntersectionObserver) {
+        const observer = new window.IntersectionObserver(([entry]) => {
+          checkoutInView = entry.isIntersecting || entry.boundingClientRect.bottom < 0;
+          updateMobileReview();
+        });
+        observer.observe(checkout);
+      } else if (checkout.getBoundingClientRect) {
+        const checkPosition = () => {
+          checkoutInView = checkout.getBoundingClientRect().top < window.innerHeight;
+          updateMobileReview();
+        };
+        window.addEventListener('scroll', checkPosition, { passive: true });
+        window.addEventListener('resize', checkPosition);
+        checkPosition();
+      }
       byId('reviewOrder').addEventListener('click', () => {
         byId('checkout').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
         byId('cartHeading').focus({ preventScroll: true });
@@ -1096,7 +1307,7 @@
           showNotice('Your order is unconfirmed. ' + issueMessage(pending.alertStatus), true, pending.alertStatus === 'unavailable');
         } else {
           byId('menuLoadError').hidden = false;
-          await reportMenuIssue();
+          await reportMenuIssue(undefined, undefined, 'DISPLAY');
         }
       }
     }
