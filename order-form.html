@@ -603,10 +603,14 @@
         orderLines: lines.map(line => ({ day: line.day, itemName: line.itemName, size: line.size, quantity: line.quantity, unitPrice: line.cents / 100, lineTotal: line.cents * line.quantity / 100 })) };
     }
 
-    function buildPayload() {
-      return { action: 'submitOrder', clientRequestId: makeRequestId(), ...cartOrderDetails(selectedLines()),
+    function checkoutContact() {
+      return {
         name: byId('customerName').value.trim(), phone: byId('customerPhone').value.trim(),
         email: byId('customerEmail').value.trim(), deliveryAddress: state.fulfillment === 'Delivery' ? byId('deliveryAddress').value.trim() : '' };
+    }
+
+    function buildPayload() {
+      return { action: 'submitOrder', clientRequestId: makeRequestId(), ...cartOrderDetails(selectedLines()), ...checkoutContact() };
     }
 
     function rememberPending() {
@@ -662,19 +666,36 @@
       return 'We couldn’t confirm that the kitchen was notified. You can email us directly.';
     }
 
+    function callbackDigits(value) {
+      return typeof value === 'string' ? value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '') : '';
+    }
+
     function checkoutIssueBody(details, order) {
       const encode = fields => new URLSearchParams({ action: 'reportCheckoutIssue', payload: JSON.stringify(fields) });
       if (order === undefined) {
-        try { order = state.pending?.payload || cartOrderDetails(selectedLines()); }
-        catch (_) { return encode(details); }
+        order = state.pending?.payload;
+        if (!order) {
+          order = { fulfillment: state.fulfillment, ...checkoutContact() };
+          // Preserve the delivery details if the form failed while building the cart.
+          try { Object.assign(order, cartOrderDetails(selectedLines())); } catch (_) { /* Item details are unavailable. */ }
+        }
       }
-      if (!order?.orderLines?.length) return encode(details);
+      const summary = { ...details };
+      if (order?.fulfillment === 'Delivery') {
+        summary.fulfillment = order.fulfillment;
+        const address = typeof order.deliveryAddress === 'string' ? order.deliveryAddress.trim().slice(0, 500) : '';
+        // The menu callback number is entered separately from the checkout phone.
+        const sameCustomer = details.reason !== 'MENU_UNAVAILABLE' ||
+          (/^\d{10}$/.test(details.phone) && details.phone === callbackDigits(order.phone));
+        if (address && sameCustomer) summary.deliveryAddress = address;
+      }
+      if (!order?.orderLines?.length) return encode(summary);
       const { weekLabel, fulfillment, subtotal, deliveryFee, total } = order;
       const lines = order.orderLines.map(({ day, itemName, size, quantity, unitPrice, lineTotal }) =>
         ({ day, itemName, size, quantity, unitPrice, lineTotal }));
       const serviceDays = new Set(lines.map(line => line.day)).size;
       const feeCents = Math.round(deliveryFee * 100);
-      const summary = { ...details, weekLabel, fulfillment, subtotal, deliveryFee, total, orderLineCount: lines.length };
+      Object.assign(summary, { weekLabel, fulfillment, subtotal, deliveryFee, total, orderLineCount: lines.length });
       if (fulfillment === 'Delivery' || fulfillment === 'Pickup') {
         summary.deliveryDayCount = fulfillment === 'Delivery' ? serviceDays : 0;
         if (Number.isSafeInteger(feeCents) && feeCents >= 0 && feeCents % serviceDays === 0)
@@ -737,7 +758,7 @@
       event.preventDefault();
       const form = byId('callbackForm'), phone = byId('callbackPhone'), button = byId('requestCallback'), message = byId('callbackStatus');
       if (button.disabled || form.hidden) return;
-      const digits = phone.value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+      const digits = callbackDigits(phone.value);
       if (!/^\d{10}$/.test(digits)) {
         message.textContent = 'Enter a 10-digit US phone number for your callback.';
         phone.focus();
