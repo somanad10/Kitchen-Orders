@@ -626,7 +626,7 @@
       byId('retryOrder').hidden = !!state.pending?.needsReview;
       byId('retryOrder').disabled = state.submitting || !!state.pending?.needsReview;
       byId('orderForm').setAttribute('aria-busy', String(state.submitting));
-      if (state.submitting) byId('cartAnnouncement').textContent = 'Confirming your order. Please wait.';
+      byId('cartAnnouncement').textContent = state.submitting ? 'Confirming your order. Please wait.' : '';
       updateQuantityControls();
       renderCart();
     }
